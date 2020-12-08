@@ -71,6 +71,21 @@ $ chmod +x install.sh
 ----
 
 ### Use MariaDB/MySQL
+
+* If you use mariadb on RHEL8, set `innodb_strict_mode=0`.
+```
+$ sudo vi /etc/my.conf.d/mariadb-server.conf
+(snip)
+[mariadb]
+innodb_strict_mode=0
+
+# This group is only read by MariaDB-10.3 servers.
+(snip)
+
+$ sudo systemctl restart mariadb
+```
+
+* Run createdb.
 ```
 [Server Host]$ ./createdb.sh -u root server
 [Proxy Host]$ ./createdb.sh -u root proxy
@@ -88,7 +103,19 @@ $ chmod +x install.sh
 5- Start services and setup frontend
 ----
 
-1. Start services.
+1. If use Zabbix 4.0, set date.timezone to /etc/php.ini or /etc/php-fpm.d/zabbix.conf.
+```
+RHEL7 or older
+$ sudo vi /etc/php.ini
+date.timezone = <TIMEZONE>
+
+RHEL8
+$ sudo vi /etc/php-fpm.d/zabbix.conf
+php_value[date.timezone] = <TIMEZONE>
+$ sudo systemctl restart php-fpm
+```
+
+2. Start services.
 ```
 $ sudo systemctl restart httpd
 $ sudo systemctl start zabbix-server
@@ -96,8 +123,8 @@ $ sudo systemctl start zabbix-agent
 $ sudo systemctl start zabbix-proxy
 ```
 
-2. Open url for Zabbix web-frontend. (e.g. http://127.0.0.1/zabbix)
+3. Open url for Zabbix web-frontend. (e.g. http://127.0.0.1/zabbix)
 
-3. Setup configuration for web-frontend.
+4. Setup configuration for web-frontend.
 
-4. Finish.
+5. Finish.
